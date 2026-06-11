@@ -236,6 +236,11 @@ function toggleCR(el) {
   el.classList.toggle('on');
   const ball = el.querySelector('.toggle-ball');
   ball.style.transform = el.classList.contains('on') ? 'translateX(20px)' : 'translateX(0)';
+
+  const label = el.closest('.config-row')?.querySelector('.cr-name')?.textContent;
+  if (label === 'Gerar flashcards') {
+    configGerarFlashcards = el.classList.contains('on');
+  }
 }
 let selectedLang = { code: 'PT-BR', name: 'Português Brasileiro' };
 function openLangModal() {
@@ -1054,6 +1059,25 @@ function startFlashcards() {
   updateFlashcardUI();
   goTo('s-flashcards');
 }
+
+let configGerarFlashcards = true; // reflete o toggle de "Gerar flashcards" nas configs
+
+function abrirFlashcards() {
+  const topic = currentTopicName || "Leis de Newton";
+  flashcardsData = flashcardsByTopic[topic] || flashcardsByTopic["Leis de Newton"];
+  fcTotal = flashcardsData.length;
+  fcCurrent = 1;
+  const fcSub = document.getElementById('fc-topic-sub');
+  if (fcSub) fcSub.textContent = `Flashcards · ${topic}`;
+
+  if (!configGerarFlashcards) {
+    showNotif('Gerando flashcards... ⚡');
+  }
+
+  updateFlashcardUI();
+  goTo('s-flashcards');
+}
+
 function updateFlashcardUI() {
   document.getElementById('fc-progress').textContent = `Cartão ${fcCurrent} de ${fcTotal}`;
   document.getElementById('active-flashcard').classList.remove('flipped');
@@ -1081,16 +1105,18 @@ let exCurrent = 1;
 let exTotal = examData.length;
 let exScore = 0;
 let exResults = []; 
+
 function startExam() {
-  if (currentTopicName && examsByTopic[currentTopicName]) {
-    examData = examsByTopic[currentTopicName];
+  const topic = currentTopicName || "Leis de Newton";
+  if (topic && examsByTopic[topic]) {
+    examData = examsByTopic[topic];
   }
   exTotal = examData.length;
   exCurrent = 1;
   exScore = 0;
   exResults = [];
   const exSub = document.getElementById('ex-topic-sub');
-  if (exSub) exSub.textContent = `Simulado · ${currentTopicName || 'Exercícios práticos'}`;
+  if (exSub) exSub.textContent = `Simulado · ${topic || 'Exercícios práticos'}`;
   updateExamUI();
   goTo('s-exam');
 }
